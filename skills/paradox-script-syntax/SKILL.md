@@ -119,7 +119,7 @@ mymod_reward_effect = {                  # call: mymod_reward_effect = { AMOUNT 
 9. `is_shown` (visibility) vs `is_valid` (clickability) in decisions; use `is_valid_showing_failures_only` for conditions that should display as a checklist.
 10. Percentages are 0–1 fixed point in most script (`percent >= 0.5`), but 0–100 in `chance_to_happen` and `random = { chance = }`.
 11. Loc keys with dynamic text use loc **functions** `[ROOT.Char.GetName]` — square brackets in `.yml` only, never in `.txt` script.
-12. On_action lists **append**; redefining `effect` on a vanilla on_action clobbers vanilla (see ck3-modding-expert skill).
+12. Mergeable on_action lists such as `events`, `random_events`, and `on_actions` **append**; redefining `trigger` or `effect` on a vanilla on_action clobbers vanilla behavior and logs errors. Chain a custom on_action instead (see `references/on-actions.md` and the ck3-modding-expert skill).
 13. Weight/AI blocks (`ai_will_do`, `weight`, `ai_chance`) take `base`, then `modifier = { add/factor = N <triggers> }` — `factor = 0` vetoes.
 14. Booleans from scope: `always = scope:my_bool` works; `scope:my_bool = yes` also works in triggers.
 

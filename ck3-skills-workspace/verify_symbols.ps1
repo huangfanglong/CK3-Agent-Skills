@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Verify that CK3 script tokens used in generated .txt files exist in the installed version's script_docs dumps.
+  Check API-like left-hand-side tokens in generated CK3 .txt files against the installed version's script_docs dumps.
   Prints UNKNOWN tokens (candidate hallucinations). Exit code 0 = clean, 1 = unknowns found.
   Heuristic: extracts "key =" tokens and checks against effects/triggers/event_targets/modifiers/
   on_actions dumps plus a whitelist of structural keywords. Content IDs still require manual review.
@@ -99,11 +99,12 @@ foreach ($file in $Path) {
         }
     }
     if ($unknown.Count -gt 0) {
-        # Second chance: token might be a content name or a mod-defined object (event ids, loc keys, saved scopes, modifiers, namespaces).
-        # Filter: check if it's defined IN the submitted file itself (scripted effect/modifier/namespace/event)
+        # Top-level declarations are user-defined database objects, not API calls.
+        # Keep this column-zero requirement: allowing leading whitespace would
+        # misclassify nested hallucinated block effects as self-defined objects.
         $raw = Get-Content -LiteralPath $file -Raw
         $selfDefined = [System.Collections.Generic.HashSet[string]]::new()
-        foreach ($m in [regex]::Matches($raw, '(?m)^\s*(?:namespace\s*=\s*)?([a-z_][a-z0-9_.]*)\s*=\s*\{')) { [void]$selfDefined.Add($m.Groups[1].Value) }
+        foreach ($m in [regex]::Matches($raw, '(?m)^([a-z_][a-z0-9_.]*)\s*=\s*\{')) { [void]$selfDefined.Add($m.Groups[1].Value) }
         foreach ($m in [regex]::Matches($raw, 'namespace\s*=\s*([a-z_][a-z0-9_]*)')) { [void]$selfDefined.Add($m.Groups[1].Value) }
         $final = @($unknown | Where-Object { -not $selfDefined.Contains($_) })
         if ($final.Count -gt 0) {
@@ -111,10 +112,10 @@ foreach ($file in $Path) {
             $final | Sort-Object | ForEach-Object { Write-Output "  $_" }
             $exitCode = 1
         } else {
-            Write-Output "=== $file : CLEAN (all tokens known or self-defined) ==="
+            Write-Output "=== $file : CLEAN (checked API-like LHS tokens known or top-level-defined) ==="
         }
     } else {
-        Write-Output "=== $file : CLEAN ==="
+        Write-Output "=== $file : CLEAN (checked API-like LHS tokens) ==="
     }
 }
 exit $exitCode

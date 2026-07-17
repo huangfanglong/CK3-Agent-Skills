@@ -78,7 +78,7 @@ Use `-ShowPaths` to print the resolved environment.
 
 ## Evaluation assets
 
-`ck3-skills-workspace/evals/evals.json` contains the portable evaluation prompts. `verify_symbols.ps1` is a checker for generated `.txt` files; flagged unknown content IDs need manual verification against vanilla or mod definitions.
+`ck3-skills-workspace/evals/evals.json` contains the portable evaluation prompts. `verify_symbols.ps1` heuristically checks API-like left-hand-side keys in generated `.txt` files. It does **not** validate right-hand-side content IDs such as trait names, event IDs, doctrines, script values, court positions, or modifier IDs; verify those against their defining vanilla/mod files.
 
 ## Reference policy
 

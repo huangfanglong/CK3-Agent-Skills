@@ -27,4 +27,4 @@ Path resolution follows the same explicit parameter → `CK3_*` environment vari
   -LogsDir $customLogsDir
 ```
 
-This checker is intentionally heuristic. It verifies API-like left-hand-side tokens, but content IDs such as traits, doctrines, script values, modifiers-by-name, and event IDs still require manual verification against their defining files.
+This checker is intentionally heuristic. It verifies API-like left-hand-side tokens, but it does not inspect right-hand-side content IDs. Traits, doctrines, script values, modifiers-by-name, court positions, event IDs, and similar data keys still require manual verification against their defining files. A `CLEAN` result means only that the checked left-hand-side tokens passed.
