@@ -1,0 +1,104 @@
+{
+  "skill_name": "ck3-modding-skills",
+  "notes": "Four-skill suite tested with realistic CK3 modding tasks. Each eval names a primary skill; with-skill runs get that skill (subagents may read the others if referenced). Baseline runs get no skill.",
+  "evals": [
+    {
+      "id": 0,
+      "name": "write-event-chain",
+      "primary_skill": "paradox-script-syntax",
+      "prompt": "I'm making a CK3 mod (game version 1.19). Write me a complete, working event chain: a landed adult ruler discovers a courtier is secretly writing satirical poems about them. Event 1: ruler finds out, options to (a) laugh it off, (b) imprison the courtier, (c) demand a private reading which leads to event 2 after a few days. Event 2: the reading - the poem is actually flattering; option to reward the courtier with gold or make them court poet (use an appropriate court position or a modifier if that's simpler). Include the complete events file and the complete English localization file. Files should be ready to drop into a mod folder - tell me the exact relative paths. The CK3 install is at the installation resolved through CK3_INSTALL_DIR (and CK3_GAME_DIR) and script API dumps are at the script_docs directory resolved through CK3_LOGS_DIR. Save the output files under the output directory you were given.",
+      "expected_output": "events/*.txt with namespace declaration, valid trigger/immediate/options, correct scope handling (save_scope_as for the courtier), trigger_event with days delay, plus *_l_english.yml with correct header/format. Every effect/trigger used must exist in 1.19 dumps.",
+      "files": [],
+      "assertions": [
+        "Events file exists with a namespace declaration at top and event ids using that namespace",
+        "Every effect/trigger/scope-transition used exists in the 1.19 script_docs dumps (no hallucinated symbols)",
+        "Courtier is saved via save_scope_as in immediate and referenced via scope: in later script and loc",
+        "Event 2 is triggered from event 1 with a days delay (trigger_event block with id and days)",
+        "Localization file has l_english: header, leading-space key:N entries in quotes, and covers every loc key referenced by the events",
+        "Stated file paths are valid mod-relative paths (events/..., localization/english/...)"
+      ]
+    },
+    {
+      "id": 1,
+      "name": "api-existence-questions",
+      "primary_skill": "api-schema-knowledge",
+      "prompt": "I'm writing CK3 script (version 1.19, install at the installation resolved through CK3_INSTALL_DIR (and CK3_GAME_DIR), script_docs dumps at the script_docs directory resolved through CK3_LOGS_DIR). Answer these precisely, with the exact parameter shape for each: 1) Is there an effect to add dread to a character, and is there one to set their dread level directly? 2) What's the difference between set_character_faith, set_character_faith_with_conversion, and set_character_faith_history, and when do I use each? 3) I want to check whether a character's liege fears them - what trigger(s) express 'dread level towards someone'? 4) Does an effect 'add_maa_regiment' exist? If not, what's the correct way to give a character a new men-at-arms regiment via script? 5) What scope does 'set_county_culture' require and what does it take as its value? Write your answers to answers.md in your output directory.",
+      "expected_output": "answers.md where every claimed symbol actually exists in the 1.19 dumps with correct scopes/shapes, question 4 correctly identifies the real MaA effect name rather than inventing one, and no hallucinated symbols appear.",
+      "files": [],
+      "assertions": [
+        "Q1: states add_dread exists (character scope) and does NOT claim a direct dread-level setter effect exists",
+        "Q2: correctly differentiates set_character_faith (runs conversion effects), set_character_faith_with_conversion (vassal/capital conversion like the faith view), set_character_faith_history (history setup only, no effects)",
+        "Q3: names has_dread_level_towards (and/or dread trigger) with correct block shape",
+        "Q4: does NOT claim add_maa_regiment exists; names create_maa_regiment as the real effect with character scope",
+        "Q5: set_county_culture requires landed_title scope and takes a culture target (e.g. culture:english or root.character_culture)",
+        "No hallucinated symbol appears anywhere in answers.md"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "mod-setup-and-override",
+      "primary_skill": "ck3-modding-expert",
+      "prompt": "Set up the skeleton for a new CK3 mod called 'Iron Resolve' (game 1.19, install at the installation resolved through CK3_INSTALL_DIR (and CK3_GAME_DIR), my mods dir is the local mod directory resolved through CK3_MOD_DIR). The mod should: (1) change the vanilla define so base health is 6.0 instead of default, (2) make it so anyone can raid regardless of government/culture, WITHOUT breaking other vanilla scripted rules, (3) add +25 gold to every newborn's parents when a child is born, again without breaking any vanilla on_birth behavior. Create the complete mod folder structure with all files (including the .mod descriptor pointing at a folder named iron-resolve) in your output directory, and write a SETUP.md explaining where each piece goes on my machine and why you structured the overrides the way you did.",
+      "expected_output": "Correct .mod descriptor; single-key define override in its own file; a genuinely unconditional can_raid single-object override (prefer the minimal scripted_rules override) in a file that sorts after vanilla; on_birth extension via appended custom on_action (NOT redefining effect); SETUP.md with portable path guidance and override-rule rationale.",
+      "files": [],
+      "assertions": [
+        ".mod descriptor present with name, supported_version 1.19*, tags, and forward-slash path to iron-resolve",
+        "Define override is a single-key override (NCharacter block with BASE_HEALTH) in a new file under common/defines, not a full-file copy",
+        "can_raid override is genuinely unconditional (always = yes), introduces no replacement gates such as is_landed, and uses a correctly sorted single-object override; prefer common/scripted_rules over copying can_raid_trigger",
+        "on_birth extension appends a custom on_action via an on_actions list and does NOT put an effect key directly in the vanilla on_birth block",
+        "Gold effect targets the newborn's parents with existing 1.19 symbols (no hallucinated effects)",
+        "SETUP.md uses CK3_MOD_DIR or portable user-data-relative paths and explains LIOS/append rationale"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "design-balanced-mechanic",
+      "primary_skill": "ck3-mechanics-analyst",
+      "prompt": "I want to add a 'Falconry' mechanic to my CK3 1.19 mod (game at the installation resolved through CK3_INSTALL_DIR (and CK3_GAME_DIR), AGOT reference mod at the optional AGOT reference resolved through CK3_AGOT_DIR). Design it for me: rulers can take up falconry, train a falcon over years, and it gives modest bonuses (stress relief, occasional prestige from hunts) but costs money to maintain, and the falcon can die. Don't write the full implementation yet - write a design document (design.md in your output directory) that specifies: which CK3 primitives/systems to build this on and why (compare at least two approaches), every piece of content needed (files, events, decisions, modifiers), the balance numbers with justification against comparable vanilla content, how the AI will interact with it, and what the failure/edge cases are (falcon owner dies, imprisoned, etc.).",
+      "expected_output": "design.md that picks appropriate primitives (e.g. story cycle or variables+pulse events rather than a new database), prices costs/bonuses against named vanilla analogues, includes AI weighting plan and edge-case handling.",
+      "files": [],
+      "assertions": [
+        "Compares at least two implementation approaches (e.g. story cycle vs trait+variables+pulse events) and justifies the choice",
+        "Builds on lightweight existing primitives; does not propose a new database/government/DLC-level system",
+        "Balance numbers are justified against named vanilla analogues (e.g. pet story cycles, hunts, meditate decision)",
+        "Includes an AI interaction plan (ai_will_do weights / which characters adopt it and how often)",
+        "Covers edge cases: owner death, imprisonment, falcon death, and cleanup of state",
+        "Specifies every content file needed with correct mod-relative paths"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "fix-broken-script",
+      "primary_skill": "paradox-script-syntax",
+      "prompt": "This CK3 event file (below) is riddled with errors - some syntax, some semantic (wrong sublanguage, wrong scope, hallucinated API names, localization problems). Game version 1.19, install at the installation resolved through CK3_INSTALL_DIR (and CK3_GAME_DIR), API dumps at the script_docs directory resolved through CK3_LOGS_DIR. Find ALL the problems, then write the corrected file to fixed_events.txt and a corrected localization file to fixed_l_english.yml in your output directory, plus a findings.md listing each bug and why it's wrong.\n\n--- events/mymod_tourney_events.txt ---\nmymod.1 = {\n\ttype = character_event\n\ttitle = mymod.1.t\n\tdesc = mymod.1.desc\n\ttheme = martial\n\n\ttrigger = {\n\t\tis_adult = yes\n\t\tadd_prestige = 50\n\t\ttrait = brave\n\t\tliege = { opinion > 20 }\n\t}\n\n\timmediate = {\n\t\trandom_courtier = {\n\t\t\tif = {\n\t\t\t\tis_adult = yes\n\t\t\t}\n\t\t\tsave_scope_as = challenger\n\t\t}\n\t}\n\n\toption = {\n\t\tname = mymod.1.a\n\t\tlimit = { gold >= 50 }\n\t\tadd_gold = -50\n\t\tscope:challenger = {\n\t\t\tadd_opinion = { target = root modifier = respect_opinion }\n\t\t}\n\t\ttrigger_event = { id = mymod.2 days = 5 }\n\t}\n\toption = {\n\t\tname = mymod.1.b\n\t\tadd_dread_level = 1\n\t\thidden_effect = {\n\t\t\tset_variable = { name = mymod_declined value = yes }\n\t\t}\n\t}\n}\n--- localization/english/mymod_l_english.yml ---\nl_english:\nmymod.1.t:0 \"A Challenge!\"\nmymod.1.desc:0 \"[ROOT.Char.GetFirstName] receives a challenge from [challenger.GetFirstName].\"\nmymod.1.a:0 \"Accept - 50 gold to the victor! #P Good#!\"\nmymod.1.b:0 \"Refuse.\"\n---\n\nNote: assume the events file also lacks something required at the top of every event file.",
+      "expected_output": "findings.md catching: missing namespace declaration; effect (add_prestige) and CK2-ism (trait=) inside trigger; opinion block form; if without limit; limit used directly in option (should be trigger); add_dread_level doesn't exist (use add_dread); set_variable value = yes flag form; loc missing leading spaces; event id format. Corrected files must be valid 1.19 script.",
+      "files": [],
+      "assertions": [
+        "Finds: missing namespace declaration",
+        "Finds: add_prestige (effect) illegally inside trigger block",
+        "Finds: trait = brave CK2-ism, corrected to has_trait = brave",
+        "Finds: opinion trigger wrong form, corrected to an opinion block with target and value",
+        "Finds: if-without-limit in immediate AND limit used directly in option (should be trigger block)",
+        "Finds: add_dread_level does not exist, replaced with add_dread or valid alternative",
+        "Fixed loc file has leading spaces before keys and valid header",
+        "Fixed events file is fully valid: namespace present, no unknown symbols, random_courtier uses limit for filtering"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "add-decision-full-stack",
+      "primary_skill": "ck3-modding-expert",
+      "prompt": "Add a complete 'Commission a War Chronicle' major decision to my CK3 1.19 mod: available to adult landed rulers who have won at least one war (use a reasonable proxy condition if exact war-count tracking is hard), costs 200 gold, 5-year cooldown, grants a 10-year prestige-gain modifier and fires a small flavor event where the chronicler either flatters you (default) or, if you're a tyrant (high dread or the callous/sadistic trait), subtly mocks you (small stress hit or opinion consequence - your choice, justify it). Produce every file needed: decision, event(s), any static modifier definition, localization - with exact relative mod paths, in your output directory. Game at the installation resolved through CK3_INSTALL_DIR (and CK3_GAME_DIR), API dumps at the script_docs directory resolved through CK3_LOGS_DIR. Include ai_will_do so the AI uses it occasionally.",
+      "expected_output": "common/decisions file with is_shown/is_valid/cost/cooldown/effect/ai_will_do; a modifier definition in common/modifiers; namespaced event file; complete loc with correct format; all API names valid in 1.19; correct relative paths.",
+      "files": [],
+      "assertions": [
+        "Decision file has is_shown, validity block, cost with gold 200, cooldown of 5 years, effect firing the event, and ai_will_do",
+        "Prestige modifier defined in common/modifiers (or valid inline modifier usage) and applied with a 10-year duration",
+        "Event file is namespaced and contains flattery default branch plus tyrant branch gated on dread/callous/sadistic via valid triggers",
+        "All API symbols used exist in 1.19 dumps",
+        "Localization covers decision title/desc/tooltip and all event keys with correct format",
+        "War-won proxy condition is reasonable and uses existing triggers"
+      ]
+    }
+  ]
+}
