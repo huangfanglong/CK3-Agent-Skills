@@ -1,0 +1,13 @@
+# Generated skill-evaluation runs contain machine paths, logs, and transient PIDs.
+ck3-skills-workspace/iteration-*/
+ck3-skills-workspace/*.log
+ck3-skills-workspace/*.pid
+ck3-skills-workspace/*_pids.json
+ck3-skills-workspace/run_iteration*.ps1
+ck3-skills-workspace/grade_iteration*.ps1
+
+# Local caches
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db
